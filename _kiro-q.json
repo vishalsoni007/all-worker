@@ -1,0 +1,20 @@
+[
+  { "label": "scrolltop inputs", "dir": "node_modules/primeng/types/primeng-scrolltop.d.ts", "pattern": "AriaLabel|ComponentDeclaration<ScrollTop", "max": 6 },
+  { "label": "confirmation interface", "dir": "node_modules/primeng/types/primeng-api.d.ts", "pattern": "acceptButtonProps|rejectButtonProps|interface Confirmation|acceptLabel", "max": 8 },
+  { "label": "select group inputs", "dir": "node_modules/primeng/types/primeng-select.d.ts", "pattern": "optionGroupChildren|optionGroupLabel|group:|filter:|ariaLabel|inputId", "max": 12 },
+  { "label": "datepicker inputs", "dir": "node_modules/primeng/types/primeng-datepicker.d.ts", "pattern": "showButtonBar|inputId|showIcon|ariaLabel", "max": 8 },
+  { "label": "galleria templates", "dir": "node_modules/primeng/types/primeng-galleria.d.ts", "pattern": "ContentChild|itemTemplate|thumbnailTemplate|showItemNavigators|ComponentDeclaration<Galleria,", "max": 12 },
+  { "label": "carousel inputs", "dir": "node_modules/primeng/types/primeng-carousel.d.ts", "pattern": "autoplayInterval|itemTemplate|ComponentDeclaration<Carousel", "max": 6 },
+  { "label": "table templates", "dir": "node_modules/primeng/types/primeng-table.d.ts", "pattern": "headerTemplate:|bodyTemplate:|emptyMessageTemplate|ContentChild\\('", "max": 12 },
+  { "label": "fileupload basic", "dir": "node_modules/primeng/types/primeng-fileupload.d.ts", "pattern": "chooseIcon|chooseLabel|onSelect|interface FileSelectEvent|maxFileSize", "max": 8 },
+  { "label": "rating inputs", "dir": "node_modules/primeng/types/primeng-rating.d.ts", "pattern": "readonly|stars|ComponentDeclaration<Rating", "max": 5 },
+  { "label": "toggleswitch inputs", "dir": "node_modules/primeng/types/primeng-toggleswitch.d.ts", "pattern": "ariaLabel|inputId|ComponentDeclaration<ToggleSwitch", "max": 5 },
+  { "label": "dialog inputs", "dir": "node_modules/primeng/types/primeng-dialog.d.ts", "pattern": "dismissableMask|visibleChange|ariaLabelledBy|closeAriaLabel", "max": 6 },
+  { "label": "tabs selectors", "dir": "node_modules/primeng/types/primeng-tabs.d.ts", "pattern": "ComponentDeclaration<(Tabs|TabList|Tab|TabPanels|TabPanel),", "max": 6 },
+  { "label": "card styleClass", "dir": "node_modules/primeng/types/primeng-card.d.ts", "pattern": "styleClass", "max": 3 },
+  { "label": "chip host", "dir": "node_modules/primeng/fesm2022/primeng-chip.mjs", "pattern": "host: \\{|'\\[attr\\.|role", "max": 8 },
+  { "label": "menubar host/menu item url", "dir": "node_modules/primeng/fesm2022/primeng-menubar.mjs", "pattern": "item.url|getItemProp\\(processedItem, 'url'\\)|mobileActive = false|hide\\(", "max": 10 },
+  { "label": "chart inputs", "dir": "node_modules/primeng/types/primeng-chart.d.ts", "pattern": "ariaLabel|height|ComponentDeclaration<UIChart", "max": 6 },
+  { "label": "progressbar", "dir": "node_modules/primeng/types/primeng-progressbar.d.ts", "pattern": "ComponentDeclaration<ProgressBar|showValue", "max": 4 },
+  { "label": "translate stream", "dir": "node_modules/@ngx-translate/core/types/ngx-translate-core.d.ts", "pattern": "stream\\(|instant\\(|onLangChange|getStreamOnTranslationChange|TranslatePipe", "max": 10 }
+]

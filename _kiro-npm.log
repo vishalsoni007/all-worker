@@ -1,0 +1,5 @@
+[2026-11-06T12:35:02.555Z] START npm uninstall @angular/animations --no-audit --no-fund
+
+changed 1 package in 7s
+ 
+[2026-11-06T12:35:10.909Z] END exit=0

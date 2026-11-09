@@ -1,0 +1,60 @@
+@use '../abstracts/mixins' as *;
+
+.complaints__grid { display: grid; align-items: start; gap: 1.25rem; }
+.complaint-form, .tracker, .complaint-chart { padding: clamp(1.1rem, 4vw, 2rem); }
+.form-grid { display: grid; gap: 1.25rem; margin-bottom: 1.25rem; }
+.field { min-width: 0; }
+.field .p-floatlabel, .field input, .field textarea, .field .p-select { width: 100%; }
+.field__error { display: flex; align-items: center; gap: .35rem; margin: .35rem 0 0 .3rem; color: var(--danger-text); font-size: .76rem; font-weight: 600; }
+.field__error--inline { margin: 0; }
+.field__hint { display: flex; justify-content: space-between; gap: 1rem; margin: .35rem .3rem 0; color: var(--text-muted); font-size: .74rem; }
+.upload-row { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; }
+.upload-row > small { color: var(--text-muted); font-size: .74rem; }
+.upload-row__file { display: flex; align-items: center; gap: .35rem; color: var(--green-text); font-size: .8rem; }
+.privacy-note { display: flex; align-items: center; justify-content: center; gap: .4rem; margin: .8rem 0 0; font-size: .76rem; text-align: center; }
+
+.complaint-success { display: flex; align-items: center; gap: .9rem; margin-top: 1rem; padding: 1rem; background: color-mix(in srgb, var(--green) 12%, var(--surface)); border: 1px solid color-mix(in srgb, var(--green) 32%, transparent); border-radius: 1rem; }
+.complaint-success > span { display: grid; place-items: center; flex: 0 0 auto; width: 2.6rem; height: 2.6rem; color: white; background: var(--green-text); border-radius: 50%; }
+.app-dark .complaint-success > span { color: var(--navy); }
+.complaint-success strong { color: var(--text); }
+.complaint-success p { margin: .1rem 0; font-size: .78rem; }
+.complaint-success button { padding: 0; color: var(--green-text); background: transparent; border: 0; font: inherit; font-weight: 800; letter-spacing: .03em; cursor: pointer; }
+
+.complaints__side { display: grid; gap: 1.25rem; min-width: 0; }
+.tracker__search { display: flex; gap: .5rem; margin-bottom: .5rem; }
+.tracker__search input { flex: 1; min-width: 0; text-transform: uppercase; }
+.tracker__demo { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .5rem; margin: 0; color: var(--text-muted); font-size: .76rem; }
+.tracker__error { display: flex; gap: .45rem; margin: 1rem 0 0; padding: .75rem; color: var(--danger-text); background: color-mix(in srgb, var(--danger-text) 10%, var(--surface)); border-radius: .7rem; font-size: .82rem; }
+.tracker__result { margin-top: 1.2rem; padding-top: 1.1rem; border-top: 1px solid var(--border); }
+.tracker__summary { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+.tracker__summary > div { display: grid; min-width: 0; }
+.tracker__summary span { color: var(--accent-text); font-size: .78rem; font-weight: 800; letter-spacing: .03em; }
+.tracker__summary strong { color: var(--text); font-size: .9rem; }
+
+// Read-only p-stepper (custom step content; no clickable headers)
+.tracker__stepper.p-stepper { --tracker-done: var(--green-text); }
+.tracker__stepper .p-steplist { align-items: flex-start; padding: 0; background: transparent; }
+.tracker__stepper .p-step { flex: 1 1 0; align-items: flex-start; gap: .25rem; }
+.tracker__stepper .p-step:last-of-type { flex: 0 0 auto; }
+.tracker__stepper .p-stepper-separator { flex: 1; height: 3px; margin-top: 1.1rem; background: linear-gradient(var(--tracker-done), var(--tracker-done)) no-repeat left / 0% 100%, var(--border); border-radius: 3px; transition: background-size .6s cubic-bezier(.2, .8, .2, 1); }
+.tracker__stepper .p-step:has(.tracker__step--done) .p-stepper-separator { background-size: 100% 100%, auto; }
+.tracker__step { display: grid; justify-items: center; gap: .25rem; min-width: 4.5rem; text-align: center; }
+.tracker__marker { display: grid; place-items: center; width: 2.3rem; height: 2.3rem; color: var(--text-muted); background: var(--surface-alt); border: 2px solid var(--border); border-radius: 50%; transition: background .4s, color .4s, border-color .4s, transform .4s; }
+.tracker__step--done .tracker__marker { color: white; background: var(--tracker-done); border-color: var(--tracker-done); }
+.app-dark .tracker__step--done .tracker__marker { color: var(--navy); }
+.tracker__step--active .tracker__marker { color: var(--on-saffron); background: var(--saffron); border-color: var(--saffron); box-shadow: 0 0 0 5px color-mix(in srgb, var(--saffron) 25%, transparent); transform: scale(1.08); }
+.tracker__step--active.tracker__step--done .tracker__marker { color: white; background: var(--tracker-done); border-color: var(--tracker-done); box-shadow: 0 0 0 5px color-mix(in srgb, var(--green) 22%, transparent); }
+.tracker__step-label { color: var(--text); font-size: .8rem; font-weight: 700; }
+.tracker__step small { color: var(--text-muted); font-size: .7rem; }
+.tracker__stepper .p-steppanels { padding: 1rem 0 0; background: transparent; }
+.tracker__panel { padding: .9rem 1rem; background: var(--surface-alt); border-left: 4px solid var(--saffron); border-radius: 0 .8rem .8rem 0; }
+.tracker__panel strong { color: var(--text); }
+.tracker__panel p { margin: .3rem 0 0; font-size: .85rem; }
+.tracker__withdraw { margin-top: 1rem; }
+.complaint-chart { min-height: 24rem; }
+
+@include tablet {
+  .form-grid { grid-template-columns: repeat(2, 1fr); }
+  .field--full { grid-column: 1 / -1; }
+}
+@include desktop { .complaints__grid { grid-template-columns: 1.05fr .95fr; } }

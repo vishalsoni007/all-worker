@@ -1,0 +1,43 @@
+[2026-11-06T12:38:51.647Z] START ng build 
+----- stdout -----
+❯ Building...
+✔ Building...
+Initial chunk files | Names                  |  Raw size | Estimated transfer size
+chunk-E3NMGY6X.js   | -                      | 211.17 kB |                60.43 kB
+chunk-2RSMS2LF.js   | -                      |  83.92 kB |                20.87 kB
+chunk-QYXBHFOY.js   | -                      |  68.48 kB |                19.41 kB
+styles-JOI2FPOL.css | styles                 |  20.10 kB |                 4.08 kB
+chunk-G6OZTNJR.js   | -                      |  19.81 kB |                 5.58 kB
+chunk-5PMEGZZO.js   | -                      |  16.88 kB |                 5.40 kB
+chunk-ZOBZWPQO.js   | -                      |  12.94 kB |                 4.04 kB
+main-PTE4DICL.js    | main                   |   2.45 kB |                 1.20 kB
+chunk-YNC7RVHT.js   | -                      |   1.14 kB |               509 bytes
+
+                    | Initial total          | 436.89 kB |               121.52 kB
+
+Lazy chunk files    | Names                  |  Raw size | Estimated transfer size
+chunk-6XVRNXAN.js   | -                      | 318.72 kB |                84.15 kB
+chunk-ISWIO5XS.js   | transparency-component | 238.30 kB |                43.04 kB
+chunk-D34WB2TJ.js   | public-shell-component | 171.85 kB |                33.49 kB
+chunk-OMZ46B7S.js   | -                      | 117.02 kB |                41.59 kB
+chunk-BH6CQ5FT.js   | nagarsevak-preset      | 109.88 kB |                12.13 kB
+chunk-SU5L4FPT.js   | complaints-component   | 105.64 kB |                23.56 kB
+chunk-4VA6Y2JA.js   | -                      | 101.80 kB |                19.08 kB
+chunk-SNG5YXEX.js   | -                      |  85.02 kB |                16.47 kB
+chunk-THSMVXLX.js   | events-component       |  70.65 kB |                13.54 kB
+chunk-OUGZVETJ.js   | voices-component       |  52.50 kB |                12.55 kB
+chunk-7JLJ3EST.js   | -                      |  39.51 kB |                 8.41 kB
+chunk-GSL35D5E.js   | contact-component      |  38.35 kB |                12.52 kB
+chunk-ZGWVQQWN.js   | -                      |  34.19 kB |                 8.56 kB
+chunk-ZCNQM2EA.js   | schemes-component      |  28.91 kB |                 7.04 kB
+chunk-EBVK6U5N.js   | -                      |  25.02 kB |                 6.65 kB
+...and 16 more lazy chunks files. Use "--verbose" to show all the files.
+
+Application bundle generation complete. [15.675 seconds] - 2026-11-06T12:39:10.537Z
+
+Output location: C:\Users\vsoni\Desktop\Vishal\worker\dist\worker
+
+
+----- stderr -----
+
+[2026-11-06T12:39:11.079Z] END ng build exit=0 signal=

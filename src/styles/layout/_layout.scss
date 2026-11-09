@@ -1,0 +1,14 @@
+@use '../abstracts/mixins' as *;
+
+.container { @include container; }
+.section { position: relative; padding: clamp(4.5rem, 9vw, 8rem) 0; overflow: clip; }
+.section--alt { background: var(--surface-alt); }
+.section--navy { background: var(--navy); color: white; h2, h3, h4, p { color: white; } }
+.grid { display: grid; gap: 1.25rem; }
+.glass-card { background: var(--glass); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); backdrop-filter: blur(18px); }
+.surface-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
+.section-skeleton__title { margin-top: .75rem; }
+.section-skeleton__grid { display: grid; gap: 1rem; margin-top: 2rem; @include tablet { grid-template-columns: repeat(3, 1fr); } }
+.skip-link { position: fixed; z-index: 9999; top: .75rem; left: .75rem; transform: translateY(-150%); padding: .75rem 1rem; color: white; background: var(--navy); border-radius: .5rem; }
+.skip-link:focus { transform: none; }
+main:focus { outline: none; }

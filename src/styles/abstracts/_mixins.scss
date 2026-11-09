@@ -1,0 +1,5 @@
+@mixin container { width: min(calc(100% - 2rem), var(--container)); margin-inline: auto; }
+@mixin glass { background: var(--glass); border: 1px solid var(--border); box-shadow: var(--shadow-sm); backdrop-filter: blur(18px); }
+@mixin focus-ring { outline: 3px solid color-mix(in srgb, var(--saffron) 70%, white); outline-offset: 3px; }
+@mixin desktop { @media (min-width: 64rem) { @content; } }
+@mixin tablet { @media (min-width: 48rem) { @content; } }

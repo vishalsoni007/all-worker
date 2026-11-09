@@ -1,0 +1,35 @@
+@use '../abstracts/mixins' as *;
+
+.about__grid { display: grid; align-items: center; gap: clamp(2.5rem, 7vw, 6rem); }
+.about__visual { position: relative; width: min(100%, 28rem); margin-inline: auto; }
+.about__photo { padding: .45rem; background: linear-gradient(160deg, var(--saffron), var(--green)); border-radius: 2.5rem; box-shadow: var(--shadow-lg); transform: rotate(-2deg); }
+.about__photo img { width: 100%; height: auto; background: #ffe5bd; border-radius: 2.1rem; }
+.about__experience { position: absolute; right: -.5rem; bottom: 4rem; display: flex; align-items: center; gap: .65rem; max-width: 12rem; padding: .8rem 1rem; color: white; background: var(--navy); border: 1px solid rgba(255, 255, 255, .15); border-radius: 1rem; box-shadow: var(--shadow-lg); }
+.about__experience strong { color: var(--saffron); font-size: 2rem; }
+.about__experience span { font-size: .72rem; line-height: 1.3; }
+.about__ward { position: absolute; top: 2rem; left: -.5rem; padding: .6rem .85rem; color: var(--navy); background: white; border-radius: 99rem; box-shadow: var(--shadow-sm); font-size: .8rem; font-weight: 700; }
+.about__ward i { margin-right: .35rem; color: #b4530a; }
+.about__tags { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+.about__bio { font-size: 1.05rem; }
+.about blockquote { position: relative; margin: 1.5rem 0 0; padding: 1.3rem 1.3rem 1.3rem 3.4rem; background: color-mix(in srgb, var(--saffron) 9%, var(--surface)); border-left: 4px solid var(--saffron); border-radius: 0 1rem 1rem 0; }
+.about blockquote > i { position: absolute; top: 1.4rem; left: 1.25rem; color: var(--accent-text); font-size: 1.3rem; }
+.about blockquote p { margin-bottom: .4rem; color: var(--text); font-weight: 600; }
+.about blockquote cite { color: var(--text-muted); font-size: .8rem; }
+
+.journey { margin-top: clamp(4rem, 8vw, 7rem); }
+.journey__heading { max-width: 34rem; margin-bottom: 2rem; }
+.journey__heading h3 { margin-top: .55rem; }
+.journey__marker { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; color: var(--on-saffron); background: linear-gradient(135deg, var(--saffron), #ffc27a); border: 4px solid var(--surface); border-radius: 50%; box-shadow: var(--shadow-sm); }
+.journey__item { padding: 1rem; }
+.journey__item > strong { color: var(--accent-text); }
+.journey__item h4 { margin: .3rem 0; }
+.journey__item p { margin: 0; font-size: .85rem; }
+
+@include tablet { .about__grid { grid-template-columns: .9fr 1.1fr; } }
+@media (max-width: 47.99rem) {
+  .journey__timeline.p-timeline-horizontal { flex-direction: column; }
+  .journey__timeline .p-timeline-event { flex-direction: row; min-height: auto; }
+  .journey__timeline .p-timeline-event-opposite { display: none; }
+  .journey__timeline .p-timeline-event-separator { flex-direction: column; }
+  .journey__timeline .p-timeline-event-connector { width: 2px; height: auto; min-height: 2rem; }
+}

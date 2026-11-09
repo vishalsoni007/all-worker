@@ -1,0 +1,10 @@
+// Global (initial) styles only: tokens, base, layout, motion and utilities.
+// Section styles live in src/styles/components/*.scss and are attached to their lazy
+// components via `styleUrl` (ViewEncapsulation.None), so they load with each @defer block.
+@use 'primeicons/primeicons.css';
+@use 'styles/abstracts/variables';
+@use 'styles/base/reset';
+@use 'styles/base/typography';
+@use 'styles/base/motion';
+@use 'styles/layout/layout';
+@use 'styles/utilities/utilities';

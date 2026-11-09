@@ -1,0 +1,35 @@
+@use '../abstracts/mixins' as *;
+
+.transparency__heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem; margin-bottom: 2rem; }
+.transparency__heading .section-heading { margin-bottom: 0; }
+.transparency__download.p-button { min-height: 3rem; border-radius: 99rem; }
+.fund-kpis { display: grid; gap: .8rem; margin: 0 0 1rem; padding: 0; list-style: none; }
+.fund-kpis li { display: grid; gap: .3rem; padding: 1.2rem; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .14); border-radius: 1rem; }
+.fund-kpis span { color: #d7e0ea; font-size: .78rem; }
+.fund-kpis strong { color: white; font-size: clamp(1.25rem, 4vw, 2rem); font-variant-numeric: tabular-nums; }
+.fund-kpis small { color: #8ce6b4; font-size: .78rem; }
+.fund-charts { display: grid; gap: 1rem; }
+.fund-chart { min-width: 0; padding: 1.25rem; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12); border-radius: 1.25rem; }
+.fund-chart h3 { margin: .4rem 0 1rem; color: white; }
+.fund-chart .eyebrow { color: #ffc97f; }
+.fund-table { margin-top: 1rem; padding: 1.25rem; overflow: hidden; color: var(--text); background: var(--surface); border-radius: 1.25rem; }
+.section--navy .fund-table h3 { color: var(--text); }
+.section--navy .fund-table p { color: var(--text-muted); }
+.fund-table .eyebrow { color: var(--accent-text); }
+.fund-table__toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem; margin-bottom: 1rem; }
+.fund-table__toolbar h3 { margin: .3rem 0 0; }
+.fund-table__filters { display: flex; flex-wrap: wrap; gap: .5rem; }
+.fund-table__filters .p-iconfield { flex: 1 1 14rem; }
+.fund-table__filters input { width: 100%; }
+.fund-table__filters .p-select { min-width: 10rem; }
+.fund-table td strong, .fund-table td small { display: block; }
+.fund-table td small { color: var(--text-muted); font-size: .72rem; }
+.fund-table .p-progressbar { width: 7.5rem; height: .9rem; }
+.fund-table .p-progressbar-label { color: var(--on-saffron); font-size: .65rem; font-weight: 700; }
+.fund-table__note { display: flex; gap: .5rem; margin: .9rem 0 0; font-size: .76rem; }
+
+@include tablet {
+  .fund-kpis { grid-template-columns: repeat(3, 1fr); }
+  .fund-charts { grid-template-columns: .85fr 1.15fr; }
+}
+@media (max-width: 47.99rem) { .fund-table { padding: .8rem; } }

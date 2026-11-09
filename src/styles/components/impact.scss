@@ -1,0 +1,18 @@
+@use '../abstracts/mixins' as *;
+
+.impact { isolation: isolate; }
+.impact__pattern { position: absolute; inset: 0; z-index: -1; opacity: .1; background-image: radial-gradient(circle at 1px 1px, #fff 1px, transparent 0); background-size: 28px 28px; }
+.impact__grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: .75rem; margin: 0; padding: 0; list-style: none; }
+.impact__card { display: grid; place-items: center; align-content: center; min-height: 11rem; padding: 1.25rem .8rem; text-align: center; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .14); border-radius: var(--radius-md); transition: transform .25s, background .25s; }
+.impact__card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.impact__card:hover { background: rgba(255, 255, 255, .11); }
+.impact__card strong { margin: .7rem 0 .2rem; color: white; font-size: clamp(1.7rem, 4vw, 2.8rem); font-variant-numeric: tabular-nums; }
+.impact__card > span:last-child { color: #d7e0ea; font-size: .8rem; }
+.impact__icon { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; color: var(--navy); background: var(--saffron); border-radius: .8rem; }
+.impact__note { display: flex; justify-content: center; align-items: center; gap: .5rem; margin: 1.5rem 0 0; color: #c6d1df !important; font-size: .78rem; text-align: center; }
+
+@include tablet {
+  .impact__grid { grid-template-columns: repeat(5, 1fr); }
+  .impact__card { min-height: 14rem; }
+  .impact__card:last-child:nth-child(odd) { grid-column: auto; }
+}
