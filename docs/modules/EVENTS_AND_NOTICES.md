@@ -9,4 +9,4 @@
 | Notice board       | Always uses `notices` independently of the date filter. The `urgent` flag changes card/tag styling and enables a badge.                                                            |
 | Past-event gallery | Uses local item and thumbnail paths in `gallery` with alt text from the fixture. Autoplay is disabled if reduced motion is active when the component initializes.                  |
 
-Calendar filtering, notices and gallery are implemented against the [static civic fixture](../technical/DATA_AND_INTEGRATIONS.md). The “upcoming” reset label can lead back to past fixtures because it resets only the day filter. Registration, live notices, reminders and calendar export are absent.
+Calendar filtering, notices and gallery use the [static civic fixture](../technical/DATA_AND_INTEGRATIONS.md). The “upcoming” action resets only the day filter, so past fixtures can reappear. A successfully loaded dataset with no events for the selected date shows an empty result. With a missing dataset the date picker remains, but the list, notice board and gallery are all omitted. Registration, live notices, reminders and calendar export are absent.

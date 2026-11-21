@@ -6,21 +6,32 @@
 
 The interface serves visitors looking for ward information and residents trying civic service workflows. Everyone uses the same public page. A visitor can read all published demo content, submit a simulated complaint, look up a sample or locally created ID, add feedback, download the ledger and open contact links. Withdrawal is available for complaints created in the current app instance. It is a local rule based on the in-memory complaint list. The app has no login, account management, staff dashboard, roles, route guards or authenticated access.
 
-## Scope and implementation status
+## Product roadmap
 
-| Capability                                                           | Status in this repository                                                                                                                                           |
-| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Representative and impact](../modules/REPRESENTATIVE_AND_IMPACT.md) | Implemented with sample profile, service history and indicators.                                                                                                    |
-| [Development works](../modules/DEVELOPMENT_WORKS.md)                 | Implemented with filters, illustrated before/after comparisons and a schematic area map.                                                                            |
-| [Complaints](../modules/COMPLAINTS.md)                               | Implemented as an in-memory demo. Live intake, photo transfer, staff processing and cross-device tracking are missing.                                              |
-| [Scheme guidance](../modules/SCHEME_GUIDANCE.md)                     | Guidance and local dialog are implemented. The request action shows a toast. Application processing and appointment booking are missing.                            |
-| [Events and notices](../modules/EVENTS_AND_NOTICES.md)               | Implemented with fixture dates, a date filter, notices and a sample gallery. Live updates and registrations are missing.                                            |
-| [Fund transparency](../modules/FUND_TRANSPARENCY.md)                 | Implemented with sample indicators, charts, ledger filters and local CSV export. A live financial feed is missing.                                                  |
-| [Citizen feedback](../modules/CITIZEN_FEEDBACK.md)                   | Implemented in memory. Persistence, publication and moderation are missing.                                                                                         |
-| [Contact](../modules/CONTACT.md)                                     | Implemented as outbound links and a WhatsApp QR. The office map is a visual placeholder. Contact destinations require verification before real use.                 |
-| [Language and theme](../modules/PUBLIC_SHELL.md)                     | English, Hindi and Marathi UI dictionaries and persisted light/dark preferences are implemented. Fixture prose and some inline copy stay the same across languages. |
+### Implemented in the demo
 
-`Planned` in the civic data describes individual projects. No committed product roadmap or specification was present in the audited checkout. The production notes in the original README identify future work for real-world use.
+- **Public information.** [Representative profile and impact](../modules/REPRESENTATIVE_AND_IMPACT.md), [development works](../modules/DEVELOPMENT_WORKS.md), [events and notices](../modules/EVENTS_AND_NOTICES.md), and [fund KPIs, ledger and CSV](../modules/FUND_TRANSPARENCY.md) use the public fixture. These features use sample content by design.
+- **Public page controls.** [Navigation and preferences](../modules/PUBLIC_SHELL.md) provide one page, section links, and persistent light/dark and language choices when storage is available. See the [deferred-navigation finding](../maintenance/ARCHITECTURE_FINDINGS.md) for cold links.
+- **Guidance and handoffs.** [Scheme guides](../modules/SCHEME_GUIDANCE.md) show steps, eligibility and documents. [Contact](../modules/CONTACT.md) provides office information, outbound links and a locally generated WhatsApp QR.
+
+### Partially implemented for real-world use
+
+| Capability                                         | Working demo behavior                                              | Current boundary                                                                                                                              |
+| -------------------------------------------------- | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Complaints](../modules/COMPLAINTS.md)             | Intake, tracking, local withdrawal and a reactive pending chart.   | Records reset on reload. The photo picker supplies a filename. Live intake, staff processing, upload and tracking across sessions are absent. |
+| [Citizen feedback](../modules/CITIZEN_FEEDBACK.md) | A submitted rating and comment appear in the same page's carousel. | Feedback has no persistence, review queue or public publication.                                                                              |
+| [Scheme help](../modules/SCHEME_GUIDANCE.md)       | The guide closes and shows a confirmation toast.                   | The action creates no callback or appointment.                                                                                                |
+| [Localization](../modules/PUBLIC_SHELL.md)         | English, Hindi and Marathi dictionaries translate the app UI.      | Fixture prose, inline copy and some widget strings remain outside the dictionaries.                                                           |
+
+### Planned production work recorded in the README
+
+The [production notes](../../README.md#production-notes) describe prerequisites for a real public-service site. The sequence below groups those prerequisites by dependency. The repository records no committed release, owner or target date for them.
+
+1. **Verify public content and destinations.** Replace demo content, verify ward-office destinations and validate translations with native speakers.
+2. **Define data handling before connecting forms.** Agree on consent and retention, review authentication and privacy for the API, and define secure file handling before accepting uploads.
+3. **Validate the release.** Run accessibility and security audits before publishing a real service.
+
+`Planned` in the civic fixture is a project status for works and ledger records. The product roadmap above concerns the website.
 
 ## Resident journeys
 

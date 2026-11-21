@@ -1,6 +1,6 @@
 # Ward 45 Jan Seva Portfolio documentation
 
-Ward 45 Jan Seva Portfolio is a single-page Angular demo for a fictional Mumbai ward representative. The app lives in the nested `all-worker` Git repository, and paths in this documentation are relative to that repository unless otherwise indicated. The existing [project README](../README.md) gives the original demo introduction.
+Ward 45 Jan Seva Portfolio is a single-page Angular demo for a fictional Mumbai ward representative. The app lives in the nested `all-worker` Git repository, and paths in this documentation are relative to that repository unless otherwise indicated. The [project README](../README.md) covers setup and demo interactions.
 
 | Start here                                                    | Covers                                                                   |
 | ------------------------------------------------------------- | ------------------------------------------------------------------------ |
@@ -11,6 +11,8 @@ Ward 45 Jan Seva Portfolio is a single-page Angular demo for a fictional Mumbai 
 | [Architecture findings](maintenance/ARCHITECTURE_FINDINGS.md) | Behavior gaps, deployment constraints and test coverage                  |
 | [Cleanup audit](maintenance/CLEANUP_REPORT.md)                | Usage evidence, risk, removal candidates and files to retain             |
 | [Agent guide](../AGENTS.md)                                   | Repository conventions and validation commands for AI-assisted changes   |
+
+Jump to the [product roadmap](product/PRODUCT_OVERVIEW.md#product-roadmap), [module dependency map](architecture/SYSTEM_ARCHITECTURE.md#module-dependencies), [failure handling](technical/DATA_AND_INTEGRATIONS.md#failure-handling), or [regression checks](setup/DEVELOPMENT.md#automated-regression-checks).
 
 ## Module guides
 

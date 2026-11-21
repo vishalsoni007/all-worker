@@ -27,4 +27,6 @@ Impact and feedback are scroll-only sections. The menu items use same-page fragm
 
 ## Status and limitations
 
-Shell, preferences and navigation are implemented. Ticker content comes from the same static fixture as the rest of the page. Deferred section IDs live inside their component templates, so direct or early fragment navigation needs a browser check. See the [architecture findings](../maintenance/ARCHITECTURE_FINDINGS.md) for the loading and localization gaps.
+On a civic data error the shell shows a translated alert and continues rendering its layout. The ticker receives an empty item list when the data is absent. Phone and WhatsApp widgets in the shell use config or inline values independently of the civic read. Section skeletons are tied to deferred rendering. They do not report fixture load status.
+
+Deferred section IDs live inside their component templates, so direct or early fragment navigation needs a browser check. See the [failure handling table](../technical/DATA_AND_INTEGRATIONS.md#failure-handling) for preference, resource and lazy-load behavior.
