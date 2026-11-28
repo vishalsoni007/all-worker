@@ -15,7 +15,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 })
 export class SectionHeadingComponent {
   readonly title = input.required<string>();
-  readonly kicker = input('Ward 45 · Mumbai');
+  readonly kicker = input('');
   readonly description = input('');
   readonly icon = input('pi pi-sparkles');
   readonly center = input(false);

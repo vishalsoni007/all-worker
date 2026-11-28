@@ -16,6 +16,7 @@
 .works__grid { display: grid; gap: 1.25rem; }
 .works__item { display: flex; min-width: 0; }
 .work-card.p-card { display: flex; flex-direction: column; width: 100%; overflow: hidden; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); transition: transform .25s, box-shadow .25s; }
+.work-card__image { width: 100%; aspect-ratio: 800 / 520; object-fit: cover; }
 .work-card.p-card:hover { box-shadow: var(--shadow-lg); }
 .work-card .p-card-body { flex: 1; padding: 1.25rem; }
 .work-card__meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; margin-bottom: .9rem; }

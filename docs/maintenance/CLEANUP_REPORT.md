@@ -1,5 +1,9 @@
 # Codebase cleanup audit
 
+## Current profile migration
+
+The remaining sections record the original audit of the fictional portfolio. Dr. Neil Somaiya's public profile now uses a compiled registry. Its civic dataset omits fictional records, and the earlier demo SVGs have no references from active profile content. Those files remain in the repository under the no-deletion instruction. The translation helper was adjusted for the updated civic JSON. Recheck historical cleanup recommendations before acting on them. [Current data sources](../technical/DATA_AND_INTEGRATIONS.md)
+
 ## Scope and evidence
 
 The audit covers the nested `all-worker` Git repository. The original baseline at `eb75249` tracked 101 files, including 63 under `src/`. Documentation was added in a later commit. The outer workspace and application have separate Git metadata. This report proposes cleanup changes for review.

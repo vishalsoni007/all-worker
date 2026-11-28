@@ -1,11 +1,10 @@
 import { ChangeDetectionStrategy, Component, inject, signal, ViewEncapsulation } from '@angular/core';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
 import { DialogModule } from 'primeng/dialog';
 import { TabsModule } from 'primeng/tabs';
 import { TagModule } from 'primeng/tag';
-import { MessageService } from 'primeng/api';
 import { CivicDataService } from '../../../core/services/civic-data.service';
 import { Scheme } from '../../../core/models/civic.models';
 import { MOTION } from '../../../shared/animations/motion';
@@ -21,7 +20,7 @@ import { TiltDirective } from '../../../shared/directives/tilt.directive';
   encapsulation: ViewEncapsulation.None,
   styleUrl: '../../../../styles/components/schemes.scss',
   template: `
-    <section class="section schemes section--alt" id="yojana" aria-labelledby="schemes-title">
+    <section class="section schemes section--alt" aria-labelledby="schemes-title">
       <div class="container">
         <app-section-heading headingId="schemes-title" [title]="'schemes.title' | translate" [kicker]="'schemes.kicker' | translate" [description]="'schemes.description' | translate" icon="pi pi-id-card" [center]="true" appReveal />
         @if (data.data(); as civic) {
@@ -49,11 +48,6 @@ import { TiltDirective } from '../../../shared/directives/tilt.directive';
               </div>
             }
           </div>
-          <div class="scheme-help glass-card" appReveal>
-            <span class="scheme-help__icon" aria-hidden="true"><i class="pi pi-headphones"></i></span>
-            <div><strong>{{ 'schemes.helpTitle' | translate }}</strong><p>{{ 'schemes.helpText' | translate }}</p></div>
-            <a pButton href="tel:+912226844500"><i class="pi pi-phone" aria-hidden="true"></i><span>{{ 'schemes.helpCall' | translate }}</span></a>
-          </div>
         }
       </div>
     </section>
@@ -75,8 +69,9 @@ import { TiltDirective } from '../../../shared/directives/tilt.directive';
               <p-tabpanel value="documents"><ul class="check-list">@for (item of scheme.documents; track item) { <li><i class="pi pi-paperclip" aria-hidden="true"></i>{{ item }}</li> }</ul></p-tabpanel>
             </p-tabpanels>
           </p-tabs>
-          <div class="guide-dialog__help"><i class="pi pi-map-marker" aria-hidden="true"></i><div><strong>{{ 'schemes.desk' | translate }}</strong><p>{{ 'schemes.deskTiming' | translate }}</p></div></div>
-          <button pButton type="button" class="w-full" size="large" (click)="requestHelp(scheme)"><i class="pi pi-calendar-plus" aria-hidden="true"></i><span>{{ 'common.applyHelp' | translate }}</span></button>
+          <a pButton [href]="scheme.sourceUrl" class="w-full" size="large" target="_blank" rel="noopener noreferrer">
+            <i class="pi pi-external-link" aria-hidden="true"></i><span>{{ 'schemes.officialSource' | translate }}</span>
+          </a>
         </div>
       }
     </p-dialog>
@@ -84,15 +79,9 @@ import { TiltDirective } from '../../../shared/directives/tilt.directive';
 })
 export class SchemesComponent {
   readonly data = inject(CivicDataService);
-  private readonly messages = inject(MessageService);
-  private readonly translate = inject(TranslateService);
   readonly motion = MOTION;
   readonly selected = signal<Scheme | null>(null);
   readonly guideVisible = signal(false);
 
   openGuide(scheme: Scheme): void { this.selected.set(scheme); this.guideVisible.set(true); }
-  requestHelp(scheme: Scheme): void {
-    this.guideVisible.set(false);
-    this.messages.add({ severity: 'success', summary: String(this.translate.instant('schemes.requested')), detail: String(this.translate.instant('schemes.requestedDetail', { name: scheme.name })) });
-  }
 }

@@ -15,6 +15,7 @@ import { TagModule } from 'primeng/tag';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import confetti from 'canvas-confetti';
 import { CivicDataService } from '../../../core/services/civic-data.service';
+import { ACTIVE_PROFILE } from '../../../core/config/worker-profiles';
 import { ComplaintService } from '../../../core/services/complaint.service';
 import { MotionService } from '../../../core/services/motion.service';
 import { ThemeService } from '../../../core/services/theme.service';
@@ -25,12 +26,10 @@ import { RevealDirective } from '../../../shared/directives/reveal.directive';
 
 const CATEGORIES = ['Road / Pothole', 'Paani', 'Street Light', 'Safai', 'Drainage', 'Health', 'Other'] as const;
 const STAGE_ORDER: ComplaintStatus[] = ['Received', 'In Progress', 'Resolved'];
-const DEMO_IDS = ['W45-2026-1045', 'W45-2026-1210', 'W45-2026-1236', 'W45-2026-1251'];
 
 /**
  * Samasya Tracker: reactive complaint form (grouped area select, upload, validation), generated ID
- * with toast + confetti, read-only p-stepper tracking (Received → In Progress → Resolved), withdraw via
- * p-confirmdialog for complaints filed in this session, and a live Resolved vs Pending chart.
+ * with toast + confetti, a read-only stepper, local withdrawal and a preview chart.
  */
 @Component({
   selector: 'app-complaints', standalone: true,
@@ -39,12 +38,13 @@ const DEMO_IDS = ['W45-2026-1045', 'W45-2026-1210', 'W45-2026-1236', 'W45-2026-1
   encapsulation: ViewEncapsulation.None,
   styleUrl: '../../../../styles/components/complaints.scss',
   template: `
-    <section class="section complaints" id="complaints" aria-labelledby="complaints-title">
+    <section class="section complaints" aria-labelledby="complaints-title">
       <div class="container">
         <app-section-heading headingId="complaints-title" [title]="'complaints.title' | translate" [kicker]="'complaints.kicker' | translate" [description]="'complaints.description' | translate" icon="pi pi-file-edit" [center]="true" appReveal />
         <div class="complaints__grid">
           <article class="complaint-form surface-card" appReveal aria-labelledby="complaint-form-title">
             <div class="card-heading"><span class="card-heading__icon" aria-hidden="true"><i class="pi pi-plus-circle"></i></span><div><span class="eyebrow">{{ 'complaints.newKicker' | translate }}</span><h3 id="complaint-form-title">{{ 'complaints.formTitle' | translate }}</h3></div></div>
+            <p>{{ 'complaints.localNotice' | translate }} <a [href]="civicPortalUrl" target="_blank" rel="noopener noreferrer">{{ 'contact.civicPortal' | translate }}</a></p>
             <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
               <div class="form-grid">
                 <div class="field">
@@ -63,7 +63,7 @@ const DEMO_IDS = ['W45-2026-1045', 'W45-2026-1210', 'W45-2026-1236', 'W45-2026-1
                 </div>
                 <div class="field">
                   <p-floatlabel variant="on">
-                    <p-select inputId="complaint-area" formControlName="area" [options]="areaOptions()" [group]="true" optionLabel="label" optionValue="value"
+                    <p-select inputId="complaint-area" formControlName="area" [options]="areaOptions" [group]="true" optionLabel="label" optionValue="value"
                       optionGroupLabel="label" optionGroupChildren="items" [filter]="true" filterBy="label" appendTo="body" styleClass="w-full" [invalid]="invalid('area')" />
                     <label for="complaint-area">{{ 'form.area' | translate }}</label>
                   </p-floatlabel>
@@ -114,9 +114,11 @@ const DEMO_IDS = ['W45-2026-1045', 'W45-2026-1210', 'W45-2026-1236', 'W45-2026-1
                 <input pInputText id="tracker-id" [formControl]="trackControl" [placeholder]="'complaints.trackPlaceholder' | translate" autocomplete="off" spellcheck="false">
                 <button pButton type="submit" [attr.aria-label]="'a11y.track' | translate"><i class="pi pi-arrow-right" aria-hidden="true"></i></button>
               </form>
-              <p class="tracker__demo">{{ 'complaints.demoIds' | translate }}
-                @for (id of demoIds; track id) { <button type="button" class="text-button" (click)="useDemo(id)">{{ id }}</button> }
-              </p>
+              @if (demoIds().length) {
+                <p class="tracker__demo">{{ 'complaints.demoIds' | translate }}
+                  @for (id of demoIds(); track id) { <button type="button" class="text-button" (click)="useDemo(id)">{{ id }}</button> }
+                </p>
+              }
               @if (trackingError()) {
                 <p class="tracker__error" role="alert" [animate.enter]="motion.enter" [animate.leave]="motion.leave"><i class="pi pi-exclamation-triangle" aria-hidden="true"></i>{{ 'complaints.notFound' | translate }}</p>
               }
@@ -147,7 +149,7 @@ const DEMO_IDS = ['W45-2026-1045', 'W45-2026-1210', 'W45-2026-1236', 'W45-2026-1
                           <ng-template #content>
                             <div class="tracker__panel" [animate.enter]="motion.enter">
                               <strong>{{ 'status.' + stage.label | translate }}@if (stage.date) { · {{ stage.date | date: 'dd MMM yyyy' }} }</strong>
-                              <p>{{ stage.detail }}</p>
+                              <p>{{ stage.detail | translate }}</p>
                             </div>
                           </ng-template>
                         </p-step-panel>
@@ -164,7 +166,11 @@ const DEMO_IDS = ['W45-2026-1045', 'W45-2026-1210', 'W45-2026-1236', 'W45-2026-1
             </article>
             <article class="complaint-chart surface-card" appReveal [revealDelay]=".15" aria-labelledby="complaint-chart-title">
               <div class="card-heading"><span class="card-heading__icon" aria-hidden="true"><i class="pi pi-chart-bar"></i></span><div><span class="eyebrow">{{ 'complaints.chartKicker' | translate }}</span><h3 id="complaint-chart-title">{{ 'complaints.chartTitle' | translate }}</h3></div></div>
-              <p-chart type="bar" [data]="chartData()" [options]="chartOptions()" height="280px" [ariaLabel]="'a11y.chartComplaints' | translate" />
+              @if (chartData().labels.length) {
+                <p-chart type="bar" [data]="chartData()" [options]="chartOptions()" height="280px" [ariaLabel]="'a11y.chartComplaints' | translate" />
+              } @else {
+                <p>{{ 'complaints.emptyChart' | translate }}</p>
+              }
             </article>
           </div>
         </div>
@@ -183,7 +189,8 @@ export class ComplaintsComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   readonly data = inject(CivicDataService);
   readonly motion = MOTION;
-  readonly demoIds = DEMO_IDS;
+  readonly civicPortalUrl = ACTIVE_PROFILE.contact.civicPortalUrl;
+  readonly demoIds = computed(() => this.data.data()?.complaints.map(item => item.id) ?? []);
 
   readonly submitting = signal(false);
   readonly photoName = signal('');
@@ -206,11 +213,12 @@ export class ComplaintsComponent {
     description: ['', [Validators.required, Validators.minLength(15), Validators.maxLength(500)]]
   });
 
-  /** Grouped options: area → localities (Andheri East, Kurla, Ghatkopar, Vikhroli, Chembur). */
-  readonly areaOptions = computed(() => (this.data.data()?.wardAreas ?? []).map(area => ({
+  readonly areaOptions = ACTIVE_PROFILE.workingAreas.map(area => ({
     label: area.name,
-    items: area.localities.map(locality => ({ label: locality, value: `${locality}, ${area.name}` }))
-  })));
+    items: area.localities.length
+      ? area.localities.map(locality => ({ label: locality, value: `${locality}, ${area.name}` }))
+      : [{ label: area.name, value: area.name }]
+  }));
   readonly categoryOptions = computed(() => CATEGORIES.map(value => ({ value, label: this.categoryLabel(value) })));
 
   readonly chartData = computed(() => {

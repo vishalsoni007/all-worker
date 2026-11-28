@@ -8,8 +8,7 @@ export interface LanguageOption { code: LanguageCode; label: string; nativeLabel
 const STORAGE_KEY = 'ward45-language';
 
 /**
- * Wraps ngx-translate. Brand labels (nav, hero CTAs, headline) stay Hinglish in `en.json`;
- * `hi.json` and `mr.json` carry Devanagari versions. Only body text differs in English.
+ * Wraps ngx-translate for UI labels. Profile records are shared across locales.
  */
 @Injectable({ providedIn: 'root' })
 export class LanguageService {

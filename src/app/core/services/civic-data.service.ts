@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { catchError, delay, of, take } from 'rxjs';
 import { CivicData } from '../models/civic.models';
+import { ACTIVE_PROFILE } from '../config/worker-profiles';
 
 @Injectable({ providedIn: 'root' })
 export class CivicDataService {
@@ -15,7 +16,7 @@ export class CivicDataService {
   load(): void {
     this.loading.set(true);
     this.error.set('');
-    this.http.get<CivicData>('/assets/data/civic-data.json').pipe(
+    this.http.get<CivicData>(ACTIVE_PROFILE.civicDataPath).pipe(
       delay(450),
       take(1),
       catchError(() => {

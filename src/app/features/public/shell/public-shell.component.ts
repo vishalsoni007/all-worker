@@ -4,6 +4,7 @@ import { ToastModule } from 'primeng/toast';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ScrollTopModule } from 'primeng/scrolltop';
 import { CivicDataService } from '../../../core/services/civic-data.service';
+import { ACTIVE_PROFILE } from '../../../core/config/worker-profiles';
 import { MOTION } from '../../../shared/animations/motion';
 import { NavbarComponent } from '../navbar/navbar.component';
 import { HeroComponent } from '../hero/hero.component';
@@ -38,19 +39,31 @@ import { SectionSkeletonComponent } from '../../../shared/components/section-ske
     <div class="shell" [animate.enter]="motion.route">
       <a class="skip-link" href="#main-content">{{ 'a11y.skip' | translate }}</a>
       <app-navbar />
-      <app-live-ticker [items]="data.data()?.ticker ?? []" />
+      @if (updates.length) { <app-live-ticker [items]="updates" /> }
       @if (data.error()) { <p class="shell__error container" role="alert"><i class="pi pi-exclamation-triangle" aria-hidden="true"></i>{{ 'common.loadError' | translate }}</p> }
       <main id="main-content" tabindex="-1">
         <app-hero />
         <app-about />
         @defer (on viewport; prefetch on idle) { <app-impact /> } @placeholder { <app-section-skeleton /> }
-        @defer (on viewport; prefetch on idle) { <app-works /> } @placeholder { <app-section-skeleton /> }
-        @defer (on viewport; prefetch on idle) { <app-complaints /> } @placeholder { <app-section-skeleton /> }
-        @defer (on viewport; prefetch on idle) { <app-schemes /> } @placeholder { <app-section-skeleton /> }
-        @defer (on viewport; prefetch on idle) { <app-events /> } @placeholder { <app-section-skeleton /> }
-        @defer (on viewport; prefetch on idle) { <app-transparency /> } @placeholder { <app-section-skeleton /> }
+        <div id="kaam">
+          @defer (on viewport; prefetch on idle) { <app-works /> } @placeholder { <app-section-skeleton /> }
+        </div>
+        <div id="complaints">
+          @defer (on viewport; prefetch on idle) { <app-complaints /> } @placeholder { <app-section-skeleton /> }
+        </div>
+        <div id="yojana">
+          @defer (on viewport; prefetch on idle) { <app-schemes /> } @placeholder { <app-section-skeleton /> }
+        </div>
+        <div id="events">
+          @defer (on viewport; prefetch on idle) { <app-events /> } @placeholder { <app-section-skeleton /> }
+        </div>
+        <div id="funds">
+          @defer (on viewport; prefetch on idle) { <app-transparency /> } @placeholder { <app-section-skeleton /> }
+        </div>
         @defer (on viewport; prefetch on idle) { <app-voices /> } @placeholder { <app-section-skeleton /> }
-        @defer (on viewport; prefetch on idle) { <app-contact /> } @placeholder { <app-section-skeleton /> }
+        <div id="sampark">
+          @defer (on viewport; prefetch on idle) { <app-contact /> } @placeholder { <app-section-skeleton /> }
+        </div>
       </main>
       @defer (on viewport; prefetch on idle) { <app-footer /> } @placeholder { <div class="footer-placeholder" aria-hidden="true"></div> }
       <app-ward-helpline />
@@ -63,5 +76,6 @@ import { SectionSkeletonComponent } from '../../../shared/components/section-ske
 })
 export class PublicShellComponent {
   readonly data = inject(CivicDataService);
+  readonly updates = ACTIVE_PROFILE.activities.map(activity => activity.title);
   readonly motion = MOTION;
 }

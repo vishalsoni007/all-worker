@@ -12,7 +12,7 @@
 .impact__note { display: flex; justify-content: center; align-items: center; gap: .5rem; margin: 1.5rem 0 0; color: #c6d1df !important; font-size: .78rem; text-align: center; }
 
 @include tablet {
-  .impact__grid { grid-template-columns: repeat(5, 1fr); }
+  .impact__grid { grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); }
   .impact__card { min-height: 14rem; }
   .impact__card:last-child:nth-child(odd) { grid-column: auto; }
 }

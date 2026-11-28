@@ -19,7 +19,6 @@ import { MOTION } from '../../../shared/animations/motion';
 import { SectionHeadingComponent } from '../../../shared/components/section-heading/section-heading.component';
 import { RevealDirective } from '../../../shared/directives/reveal.directive';
 
-const AREAS: AreaName[] = ['Andheri East', 'Kurla', 'Ghatkopar', 'Vikhroli', 'Chembur'];
 const STATUSES: ProjectStatus[] = ['Completed', 'In Progress', 'Planned'];
 const SECTOR_COLORS = ['#E87511', '#2F86C9', '#F2B705', '#138A4B', '#6BBF59', '#7E57C2', '#D64545'];
 
@@ -31,18 +30,23 @@ const SECTOR_COLORS = ['#E87511', '#2F86C9', '#F2B705', '#138A4B', '#6BBF59', '#
   encapsulation: ViewEncapsulation.None,
   styleUrl: '../../../../styles/components/funds.scss',
   template: `
-    <section class="section transparency section--navy" id="funds" aria-labelledby="funds-title">
+    <section class="section transparency section--navy" aria-labelledby="funds-title">
       <div class="container">
         <div class="transparency__heading">
           <app-section-heading headingId="funds-title" [title]="'funds.title' | translate" [kicker]="'funds.kicker' | translate" [description]="'funds.description' | translate" icon="pi pi-chart-pie" appReveal />
-          <button pButton type="button" severity="contrast" class="transparency__download" (click)="confirmDownload()"><i class="pi pi-download" aria-hidden="true"></i><span>{{ 'funds.download' | translate }}</span></button>
+          @if (data.data()?.fundProjects?.length) {
+            <button pButton type="button" severity="contrast" class="transparency__download" (click)="confirmDownload()"><i class="pi pi-download" aria-hidden="true"></i><span>{{ 'funds.download' | translate }}</span></button>
+          }
         </div>
         @if (data.data(); as civic) {
-          <ul class="fund-kpis">
-            <li [animate.enter]="motion.stagger" [style.--stagger-i]="0"><span>{{ 'funds.sanctioned' | translate }}</span><strong>{{ civic.fundSummary.sanctioned | currency: 'INR' : 'symbol' : '1.0-0' : 'en-IN' }}</strong><small>{{ 'funds.fy' | translate }}</small></li>
-            <li [animate.enter]="motion.stagger" [style.--stagger-i]="1"><span>{{ 'funds.utilised' | translate }}</span><strong>{{ civic.fundSummary.utilised | currency: 'INR' : 'symbol' : '1.0-0' : 'en-IN' }}</strong><small><i class="pi pi-arrow-up" aria-hidden="true"></i>{{ 'funds.deployed' | translate: { value: civic.fundSummary.utilisationPercent } }}</small></li>
-            <li [animate.enter]="motion.stagger" [style.--stagger-i]="2"><span>{{ 'funds.available' | translate }}</span><strong>{{ civic.fundSummary.available | currency: 'INR' : 'symbol' : '1.0-0' : 'en-IN' }}</strong><small>{{ 'funds.pipeline' | translate }}</small></li>
-          </ul>
+          @if (civic.fundSummary; as summary) {
+            <ul class="fund-kpis">
+              <li [animate.enter]="motion.stagger" [style.--stagger-i]="0"><span>{{ 'funds.sanctioned' | translate }}</span><strong>{{ summary.sanctioned | currency: 'INR' : 'symbol' : '1.0-0' : 'en-IN' }}</strong></li>
+              <li [animate.enter]="motion.stagger" [style.--stagger-i]="1"><span>{{ 'funds.utilised' | translate }}</span><strong>{{ summary.utilised | currency: 'INR' : 'symbol' : '1.0-0' : 'en-IN' }}</strong><small>{{ 'funds.deployed' | translate: { value: summary.utilisationPercent } }}</small></li>
+              <li [animate.enter]="motion.stagger" [style.--stagger-i]="2"><span>{{ 'funds.available' | translate }}</span><strong>{{ summary.available | currency: 'INR' : 'symbol' : '1.0-0' : 'en-IN' }}</strong></li>
+            </ul>
+          }
+          @if (civic.fundChart.length) {
           <div class="fund-charts">
             <article class="fund-chart" appReveal aria-labelledby="fund-allocation-title">
               <div><span class="eyebrow">{{ 'funds.allocationKicker' | translate }}</span><h3 id="fund-allocation-title">{{ 'funds.allocationTitle' | translate }}</h3></div>
@@ -53,6 +57,8 @@ const SECTOR_COLORS = ['#E87511', '#2F86C9', '#F2B705', '#138A4B', '#6BBF59', '#
               <p-chart type="bar" [data]="barData()" [options]="barOptions" height="300px" [ariaLabel]="'a11y.chartUtilisation' | translate" />
             </article>
           </div>
+          }
+          @if (civic.fundProjects.length) {
           <article class="fund-table" appReveal aria-labelledby="fund-ledger-title">
             <div class="fund-table__toolbar">
               <div><span class="eyebrow">{{ 'funds.ledgerKicker' | translate }}</span><h3 id="fund-ledger-title">{{ 'funds.ledgerTitle' | translate }}</h3></div>
@@ -90,6 +96,9 @@ const SECTOR_COLORS = ['#E87511', '#2F86C9', '#F2B705', '#138A4B', '#6BBF59', '#
             </p-table>
             <p class="fund-table__note"><i class="pi pi-shield" aria-hidden="true"></i>{{ 'funds.note' | translate }}</p>
           </article>
+          } @else if (!civic.fundSummary && !civic.fundChart.length) {
+            <p>{{ 'funds.noPublishedData' | translate }}</p>
+          }
         }
       </div>
     </section>
@@ -109,7 +118,10 @@ export class TransparencyComponent {
   private readonly labels = toSignal(this.translate.stream(['funds.allAreas', 'funds.allStatus', 'funds.allocated', 'funds.utilised', ...STATUSES.map(s => 'status.' + s)]), { initialValue: {} });
   private label(key: string): string { return (this.labels() as Record<string, string>)[key] ?? key; }
 
-  readonly areaOptions = computed(() => [{ label: this.label('funds.allAreas'), value: 'All' }, ...AREAS.map(area => ({ label: area, value: area }))]);
+  readonly areaOptions = computed(() => [
+    { label: this.label('funds.allAreas'), value: 'All' },
+    ...Array.from(new Set((this.data.data()?.fundProjects ?? []).map(project => project.area)), area => ({ label: area, value: area }))
+  ]);
   readonly statusOptions = computed(() => [{ label: this.label('funds.allStatus'), value: 'All' }, ...STATUSES.map(status => ({ label: this.label('status.' + status), value: status }))]);
 
   readonly filteredProjects = computed<FundProject[]>(() => {
@@ -165,7 +177,7 @@ export class TransparencyComponent {
     const url = URL.createObjectURL(new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8' }));
     const anchor = document.createElement('a');
     anchor.href = url;
-    anchor.download = 'ward-45-fund-report-demo.csv';
+    anchor.download = 'ward-fund-report.csv';
     anchor.click();
     setTimeout(() => URL.revokeObjectURL(url), 0);
     this.messages.add({ severity: 'info', summary: this.t('funds.downloaded'), detail: this.t('funds.downloadedDetail') });

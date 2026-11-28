@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, ViewEncapsulation } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { NAV_ITEMS, SITE_CONFIG } from '../../../core/config/site.config';
+import { HELPLINES, NAV_ITEMS } from '../../../core/config/site.config';
+import { ACTIVE_PROFILE, WARD_LABEL } from '../../../core/config/worker-profiles';
 
 @Component({
   selector: 'app-footer', standalone: true, imports: [TranslatePipe], changeDetection: ChangeDetectionStrategy.OnPush,
@@ -10,9 +11,8 @@ import { NAV_ITEMS, SITE_CONFIG } from '../../../core/config/site.config';
     <footer class="footer">
       <div class="container footer__grid">
         <div class="footer__brand">
-          <div><span class="navbar__mark" aria-hidden="true"><i class="pi pi-building-columns"></i></span><div><h2 class="footer__name">{{ config.name }}</h2><p>Nagarsevak · {{ config.ward }} · Mumbai</p></div></div>
-          <p>{{ 'footer.tagline' | translate }}</p>
-          <p class="footer__areas">Andheri East · Kurla · Ghatkopar · Vikhroli · Chembur</p>
+          <div><span class="navbar__mark" aria-hidden="true"><i class="pi pi-building-columns"></i></span><div><h2 class="footer__name">{{ profile.name }}</h2><p>{{ wardLabel }} · {{ profile.ward.division }}</p></div></div>
+          <p class="footer__areas">{{ profile.location }}</p>
         </div>
         <nav [attr.aria-label]="'a11y.footerLinks' | translate">
           <h3>{{ 'footer.quickLinks' | translate }}</h3>
@@ -20,27 +20,27 @@ import { NAV_ITEMS, SITE_CONFIG } from '../../../core/config/site.config';
         </nav>
         <div>
           <h3>{{ 'footer.office' | translate }}</h3>
-          <address>{{ config.address }}</address>
-          <a [href]="phoneHref"><i class="pi pi-phone" aria-hidden="true"></i>{{ config.phone }}</a>
-          <a [href]="'mailto:' + config.email"><i class="pi pi-envelope" aria-hidden="true"></i>{{ config.email }}</a>
+          <address>{{ profile.contact.address }}</address>
+          @if (profile.contact.email; as email) {
+            <a [href]="'mailto:' + email"><i class="pi pi-envelope" aria-hidden="true"></i>{{ email }}</a>
+          }
         </div>
         <div>
           <h3>{{ 'footer.emergency' | translate }}</h3>
-          <a href="tel:100">{{ 'helpline.police' | translate }} · 100</a><a href="tel:101">{{ 'helpline.fire' | translate }} · 101</a>
-          <a href="tel:108">{{ 'helpline.ambulance' | translate }} · 108</a><a href="tel:1916">{{ 'helpline.bmc' | translate }} · 1916</a>
+          @for (item of helplines; track item.number) {
+            <a [href]="'tel:' + item.number">{{ item.labelKey | translate }} · {{ item.number }}</a>
+          }
         </div>
       </div>
       <div class="footer__bottom"><div class="container">
-        <p>© {{ year }} {{ config.name }} · {{ config.ward }}. {{ 'footer.rights' | translate }}</p>
-        <p>{{ 'footer.made' | translate }}</p>
-        <p>{{ 'common.demo' | translate }}</p>
+        <p>{{ 'footer.notice' | translate }}</p>
       </div></div>
     </footer>
   `
 })
 export class FooterComponent {
-  readonly config = SITE_CONFIG;
+  readonly profile = ACTIVE_PROFILE;
+  readonly wardLabel = WARD_LABEL;
   readonly nav = NAV_ITEMS;
-  readonly year = new Date().getFullYear();
-  readonly phoneHref = `tel:${SITE_CONFIG.phone.replace(/\s/g, '')}`;
+  readonly helplines = HELPLINES;
 }

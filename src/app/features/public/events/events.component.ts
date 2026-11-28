@@ -9,6 +9,8 @@ import { CardModule } from 'primeng/card';
 import { GalleriaModule } from 'primeng/galleria';
 import { BadgeModule } from 'primeng/badge';
 import { CivicDataService } from '../../../core/services/civic-data.service';
+import { ACTIVE_PROFILE } from '../../../core/config/worker-profiles';
+import { CivicEvent } from '../../../core/models/civic.models';
 import { MotionService } from '../../../core/services/motion.service';
 import { MOTION } from '../../../shared/animations/motion';
 import { SectionHeadingComponent } from '../../../shared/components/section-heading/section-heading.component';
@@ -27,7 +29,7 @@ function localDateKey(date: Date): string {
   encapsulation: ViewEncapsulation.None,
   styleUrl: '../../../../styles/components/events.scss',
   template: `
-    <section class="section events" id="events" aria-labelledby="events-title">
+    <section class="section events" aria-labelledby="events-title">
       <div class="container">
         <div class="events__heading">
           <app-section-heading headingId="events-title" [title]="'events.title' | translate" [kicker]="'events.kicker' | translate" [description]="'events.description' | translate" icon="pi pi-calendar" appReveal />
@@ -53,13 +55,21 @@ function localDateKey(date: Date): string {
                       <p-tag [value]="event.area" severity="secondary" icon="pi pi-map-marker" />
                     </div>
                     <h3>{{ event.title }}</h3><p>{{ event.description }}</p>
-                    <div class="event-card__meta"><span><i class="pi pi-clock" aria-hidden="true"></i>{{ event.time }}</span><span><i class="pi pi-building" aria-hidden="true"></i>{{ event.location }}</span></div>
+                    <div class="event-card__meta">
+                      @if (event.time; as time) { <span><i class="pi pi-clock" aria-hidden="true"></i>{{ time }}</span> }
+                      @if (event.location; as location) { <span><i class="pi pi-building" aria-hidden="true"></i>{{ location }}</span> }
+                    </div>
+                    @if (event.sourceUrl; as source) {
+                      <a [href]="source" target="_blank" rel="noopener noreferrer">{{ 'common.source' | translate }}</a>
+                    }
                   </div>
                 </article>
               } @empty {
                 <div class="empty-state" [animate.enter]="motion.enter" [animate.leave]="motion.leave">
                   <i class="pi pi-calendar-times" aria-hidden="true"></i><h3>{{ 'events.empty' | translate }}</h3>
-                  <button pButton type="button" [outlined]="true" (click)="selectedDate.set(null)">{{ 'events.showUpcoming' | translate }}</button>
+                  @if (selectedDate()) {
+                    <button pButton type="button" [outlined]="true" (click)="selectedDate.set(null)">{{ 'common.showAll' | translate }}</button>
+                  }
                 </div>
               }
             </div>
@@ -78,10 +88,13 @@ function localDateKey(date: Date): string {
                     <time [attr.datetime]="notice.date">{{ notice.date | date: 'dd MMM yyyy' }}</time>
                   </p-card>
                   </div>
+                } @empty {
+                  <p>{{ 'events.noNotices' | translate }}</p>
                 }
               </div>
             </aside>
           </div>
+          @if (civic.gallery.length) {
           <div class="past-events" appReveal>
             <div class="past-events__heading"><span class="eyebrow">{{ 'events.pastKicker' | translate }}</span><h3>{{ 'events.pastTitle' | translate }}</h3></div>
             <p-galleria [value]="civic.gallery" [responsiveOptions]="galleriaOptions" [numVisible]="3" [showItemNavigators]="true" [showThumbnails]="true" [circular]="true" [autoPlay]="!reduced" [transitionInterval]="4500">
@@ -89,6 +102,7 @@ function localDateKey(date: Date): string {
               <ng-template #thumbnail let-item><img [src]="item.thumbnailImageSrc" alt="" loading="lazy" width="90" height="56"></ng-template>
             </p-galleria>
           </div>
+          }
         }
       </div>
     </section>
@@ -99,15 +113,29 @@ export class EventsComponent {
   readonly motion = MOTION;
   readonly reduced = inject(MotionService).reduced();
   readonly selectedDate = signal<Date | null>(null);
+  private readonly documentedEvents = ACTIVE_PROFILE.activities.flatMap<CivicEvent>(activity => {
+    if (activity.kind !== 'Public event' || !activity.date) return [];
+    return [{
+      id: activity.id,
+      title: activity.title,
+      description: activity.description,
+      category: activity.category,
+      date: activity.date,
+      area: ACTIVE_PROFILE.ward.locality,
+      location: activity.location,
+      sourceUrl: activity.sources[0]?.url
+    }];
+  });
+  private readonly events = computed(() => [...(this.data.data()?.events ?? []), ...this.documentedEvents]);
   readonly filteredEvents = computed(() => {
-    const events = this.data.data()?.events ?? [];
+    const events = this.events();
     const date = this.selectedDate();
     if (!date) return events;
     const key = localDateKey(date);
     return events.filter(event => event.date === key);
   });
   /** Event days, used by the date-cell template to mark days that have an event. */
-  private readonly eventDays = computed(() => new Set((this.data.data()?.events ?? []).map(event => event.date)));
+  private readonly eventDays = computed(() => new Set(this.events().map(event => event.date)));
   /** PrimeNG date-cell context: { day, month (0-based), year }. */
   hasEvent(date: { day: number; month: number; year: number }): boolean {
     return this.eventDays().has(localDateKey(new Date(date.year, date.month, date.day)));

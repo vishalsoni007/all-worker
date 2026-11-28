@@ -23,6 +23,8 @@
 // States and small controls
 .empty-state { display: grid; place-items: center; gap: .5rem; min-height: 18rem; padding: 2rem; text-align: center; border: 1px dashed var(--border); border-radius: var(--radius-lg); }
 .empty-state > i { color: var(--accent-text); font-size: 2.5rem; }
+.public-sources { display: flex; flex-wrap: wrap; gap: .5rem 1.15rem; padding: 0; list-style: none; font-size: .84rem; }
+.public-sources a { color: var(--accent-text); text-underline-offset: .2em; overflow-wrap: anywhere; }
 .text-button { padding: .1rem .2rem; color: var(--accent-text); background: transparent; border: 0; font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 
 // Live ticker

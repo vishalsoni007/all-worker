@@ -28,6 +28,7 @@ import { RevealDirective } from '../../../shared/directives/reveal.directive';
         <app-section-heading headingId="voices-title" [title]="'voices.title' | translate" [kicker]="'voices.kicker' | translate" [description]="'voices.description' | translate" icon="pi pi-comments" [center]="true" appReveal />
         <div class="voices__layout">
           <div class="voices__carousel" appReveal>
+            @if (testimonials().length) {
             <p-carousel [value]="testimonials()" [numVisible]="2" [numScroll]="1" [circular]="true" [autoplayInterval]="reduced ? 0 : 6000" [responsiveOptions]="responsiveOptions">
               <ng-template #item let-review>
                 <figure class="voice-card surface-card">
@@ -38,6 +39,9 @@ import { RevealDirective } from '../../../shared/directives/reveal.directive';
                 </figure>
               </ng-template>
             </p-carousel>
+            } @else {
+              <p>{{ 'voices.empty' | translate }}</p>
+            }
           </div>
           <article class="feedback-card glass-card" appReveal [revealDelay]=".1" aria-labelledby="feedback-title">
             <div class="card-heading"><span class="card-heading__icon" aria-hidden="true"><i class="pi pi-star"></i></span><div><span class="eyebrow">{{ 'voices.formKicker' | translate }}</span><h3 id="feedback-title">{{ 'voices.formTitle' | translate }}</h3></div></div>

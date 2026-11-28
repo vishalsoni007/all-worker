@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { MOTION } from '../../animations/motion';
+import { HELPLINES } from '../../../core/config/site.config';
 
 @Component({
   selector: 'app-ward-helpline', standalone: true, imports: [TranslatePipe], changeDetection: ChangeDetectionStrategy.OnPush,
@@ -13,7 +14,7 @@ import { MOTION } from '../../animations/motion';
       @if (open()) {
         <div class="helpline__body" id="helpline-body" [animate.enter]="motion.enter" [animate.leave]="motion.leave">
           @for (item of numbers; track item.number) {
-            <a [href]="'tel:' + item.number"><i [class]="item.icon" aria-hidden="true"></i><span>{{ item.key | translate }}</span><strong>{{ item.number }}</strong></a>
+            <a [href]="'tel:' + item.number"><i [class]="item.icon" aria-hidden="true"></i><span>{{ item.labelKey | translate }}</span><strong>{{ item.number }}</strong></a>
           }
           <small>{{ 'helpline.note' | translate }}</small>
         </div>
@@ -24,10 +25,5 @@ import { MOTION } from '../../animations/motion';
 export class WardHelplineComponent {
   readonly open = signal(false);
   readonly motion = MOTION;
-  readonly numbers = [
-    { key: 'helpline.police', number: '100', icon: 'pi pi-shield' },
-    { key: 'helpline.fire', number: '101', icon: 'pi pi-bolt' },
-    { key: 'helpline.ambulance', number: '108', icon: 'pi pi-heart' },
-    { key: 'helpline.bmc', number: '1916', icon: 'pi pi-building' }
-  ];
+  readonly numbers = HELPLINES;
 }

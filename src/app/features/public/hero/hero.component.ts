@@ -1,12 +1,10 @@
-import { afterNextRender, AfterViewInit, ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, Injector, OnDestroy, signal, untracked, ViewEncapsulation } from '@angular/core';
-import { DecimalPipe, NgOptimizedImage } from '@angular/common';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, inject, OnDestroy, signal, ViewEncapsulation } from '@angular/core';
+import { NgOptimizedImage } from '@angular/common';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonModule } from 'primeng/button';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { SITE_CONFIG } from '../../../core/config/site.config';
-import { CivicDataService } from '../../../core/services/civic-data.service';
+import { ACTIVE_PROFILE, PROFILE_FALLBACK_IMAGE, WARD_LABEL } from '../../../core/config/worker-profiles';
 import { MotionService } from '../../../core/services/motion.service';
 import { letterCount, splitLetters } from '../../../shared/utils/split-text';
 
@@ -14,11 +12,10 @@ import { letterCount, splitLetters } from '../../../shared/utils/split-text';
  * Full-screen hero. The headline is split into letters (Devanagari-safe) and animated with a GSAP
  * stagger. The h1 carries the full headline as aria-label and the letter spans are aria-hidden, so
  * screen readers read it once, normally. Under prefers-reduced-motion no GSAP animation runs.
- * The split re-renders from the translate stream, so switching language replays the letters.
  */
 @Component({
   selector: 'app-hero', standalone: true,
-  imports: [NgOptimizedImage, DecimalPipe, TranslatePipe, ButtonModule],
+  imports: [NgOptimizedImage, TranslatePipe, ButtonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrl: '../../../../styles/components/hero.scss',
@@ -31,14 +28,14 @@ import { letterCount, splitLetters } from '../../../shared/utils/split-text';
       <div class="container hero__grid">
         <div class="hero__content">
           <div class="hero__eyebrow"><span class="hero__live-dot" aria-hidden="true"></span>{{ 'hero.eyebrow' | translate }}</div>
-          <h1 id="hero-title" class="hero__title" [attr.aria-label]="headline()">
+          <h1 id="hero-title" class="hero__title" [attr.aria-label]="headline">
             <span class="hero__line" aria-hidden="true">
-              @for (word of line1(); track $index) {
+              @for (word of line1; track $index) {
                 <span class="hero__word">@for (letter of word.chars; track letter.index) {<span class="hero__char">{{ letter.char }}</span>}</span>
               }
             </span>
             <span class="hero__line hero__line--accent" aria-hidden="true">
-              @for (word of line2(); track $index) {
+              @for (word of line2; track $index) {
                 <span class="hero__word">@for (letter of word.chars; track letter.index) {<span class="hero__char" [style.--p]="position(letter.index)">{{ letter.char }}</span>}</span>
               }
             </span>
@@ -48,25 +45,23 @@ import { letterCount, splitLetters } from '../../../shared/utils/split-text';
             <a pButton href="#complaints" class="hero__primary"><i class="pi pi-file-edit" aria-hidden="true"></i><span>{{ 'hero.complaint' | translate }}</span></a>
             <a pButton href="#kaam" severity="secondary" [outlined]="true" class="hero__secondary"><i class="pi pi-arrow-down" aria-hidden="true"></i><span>{{ 'hero.work' | translate }}</span></a>
           </div>
-          <ul class="hero__trust" [attr.aria-label]="'a11y.commitments' | translate">
-            <li><i class="pi pi-verified" aria-hidden="true"></i>{{ 'hero.trust1' | translate }}</li>
-            <li><i class="pi pi-clock" aria-hidden="true"></i>{{ 'hero.trust2' | translate }}</li>
-            <li><i class="pi pi-map-marker" aria-hidden="true"></i>{{ 'hero.trust3' | translate }}</li>
+          <ul class="hero__trust" [attr.aria-label]="'a11y.profileDetails' | translate">
+            <li><i class="pi pi-map-marker" aria-hidden="true"></i>{{ profile.location }}</li>
+            <li><i class="pi pi-building" aria-hidden="true"></i>{{ profile.ward.division }}</li>
+            <li><i class="pi pi-id-card" aria-hidden="true"></i>{{ profile.party }}</li>
           </ul>
         </div>
         <div class="hero__visual">
           <div class="hero__orbit" aria-hidden="true"><span></span><span></span><span></span></div>
           <div class="hero__portrait-ring">
-            <img [ngSrc]="config.portrait" width="640" height="760" priority [alt]="'hero.portraitAlt' | translate: { name: config.name }">
+            <img [ngSrc]="portrait()" width="640" height="760" priority
+              [alt]="portrait() === fallbackImage ? '' : profile.portrait?.alt ?? ''"
+              (error)="portrait.set(fallbackImage)">
           </div>
           <div class="hero__identity glass-card">
-            <span class="hero__status"><i class="pi pi-circle-fill" aria-hidden="true"></i>{{ 'hero.available' | translate }}</span>
-            <strong>{{ config.name }}</strong><small>{{ 'hero.role' | translate }}</small>
+            <span class="hero__status"><i class="pi pi-map-marker" aria-hidden="true"></i>{{ profile.ward.locality }}</span>
+            <strong>{{ profile.name }}</strong><small>{{ 'hero.role' | translate }}</small>
           </div>
-          @if (stats(); as s) {
-            <div class="hero__badge hero__badge--fund"><i class="pi pi-chart-pie" aria-hidden="true"></i><span><strong>{{ s.fund }}%</strong>{{ 'hero.fundBadge' | translate }}</span></div>
-            <div class="hero__badge hero__badge--people"><i class="pi pi-users" aria-hidden="true"></i><span><strong>{{ s.families | number }}+</strong>{{ 'hero.familiesBadge' | translate }}</span></div>
-          }
         </div>
       </div>
       <a class="hero__scroll" href="#about" [attr.aria-label]="'a11y.scrollAbout' | translate"><span>{{ 'hero.scroll' | translate }}</span><i class="pi pi-angle-down" aria-hidden="true"></i></a>
@@ -76,54 +71,32 @@ import { letterCount, splitLetters } from '../../../shared/utils/split-text';
 export class HeroComponent implements AfterViewInit, OnDestroy {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly motion = inject(MotionService);
-  private readonly injector = inject(Injector);
-  private readonly translate = inject(TranslateService);
-  private readonly civic = inject(CivicDataService);
   private context?: gsap.Context;
   private letterTween?: gsap.core.Tween;
-  private readonly viewReady = signal(false);
-  readonly config = SITE_CONFIG;
-
-  private readonly title1 = toSignal(this.translate.stream('hero.title1'), { initialValue: '' });
-  private readonly title2 = toSignal(this.translate.stream('hero.title2'), { initialValue: '' });
-  readonly line1 = computed(() => splitLetters(String(this.title1())));
-  readonly line2 = computed(() => splitLetters(String(this.title2()), letterCount(this.line1())));
-  readonly headline = computed(() => `${this.title1()} ${this.title2()}`.trim());
-  private readonly line2Range = computed(() => {
-    const start = letterCount(this.line1());
-    return { start, length: Math.max(letterCount(this.line2()) - 1, 1) };
-  });
-  readonly stats = computed(() => {
-    const data = this.civic.data();
-    if (!data) return null;
-    return { fund: data.fundSummary.utilisationPercent, families: data.impacts.find(item => item.key === 'families')?.value ?? 0 };
-  });
-
-  constructor() {
-    // Replay the letter animation whenever the split headline changes (first load or language switch).
-    effect(() => {
-      this.line1(); this.line2();
-      if (!this.viewReady()) return;
-      untracked(() => afterNextRender(() => this.animateLetters(), { injector: this.injector }));
-    });
-  }
+  readonly profile = ACTIVE_PROFILE;
+  readonly fallbackImage = PROFILE_FALLBACK_IMAGE;
+  readonly portrait = signal(this.profile.portrait?.path ?? this.fallbackImage);
+  readonly headline = `${this.profile.name} · ${WARD_LABEL}`;
+  readonly line1 = splitLetters(this.profile.name);
+  private readonly accentStart = letterCount(this.line1);
+  readonly line2 = splitLetters(WARD_LABEL, this.accentStart);
+  private readonly accentLength = Math.max(letterCount(this.line2) - 1, 1);
 
   /** 0..1 position of a letter across the accent line, used for the per-letter colour gradient. */
   position(index: number): number {
-    const { start, length } = this.line2Range();
-    return Math.min(Math.max((index - start) / length, 0), 1);
+    return Math.min(Math.max((index - this.accentStart) / this.accentLength, 0), 1);
   }
 
   ngAfterViewInit(): void {
-    this.viewReady.set(true);
     if (this.motion.reduced()) return;
+    this.animateLetters();
     gsap.registerPlugin(ScrollTrigger);
     this.context = gsap.context(() => {
       const timeline = gsap.timeline({ defaults: { ease: 'power3.out' } });
       timeline.from('.hero__eyebrow', { opacity: 0, y: 18, duration: .55 })
         .from('.hero__subtitle, .hero__actions, .hero__trust', { opacity: 0, y: 24, stagger: .12, duration: .65 }, '+=.35')
         .from('.hero__portrait-ring', { opacity: 0, scale: .82, duration: .9 }, '-=.9')
-        .from('.hero__identity, .hero__badge', { opacity: 0, scale: .8, stagger: .12, duration: .5 }, '-=.45');
+        .from('.hero__identity', { opacity: 0, scale: .8, duration: .5 }, '-=.45');
       gsap.to('.hero__skyline', { yPercent: 20, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: .8 } });
       gsap.to('.hero__orbit', { rotation: 360, duration: 24, repeat: -1, ease: 'none' });
     }, this.host.nativeElement);

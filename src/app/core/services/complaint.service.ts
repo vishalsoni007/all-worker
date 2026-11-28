@@ -2,6 +2,7 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { delay, of } from 'rxjs';
 import { CivicDataService } from './civic-data.service';
 import { Complaint, ComplaintChartRow } from '../models/civic.models';
+import { ACTIVE_PROFILE } from '../config/worker-profiles';
 
 export interface ComplaintSubmission {
   name: string; mobile: string; area: string; category: string; description: string; photoName?: string;
@@ -23,21 +24,24 @@ export class ComplaintService {
   readonly chartRows = computed<ComplaintChartRow[]>(() => {
     const rows = (this.civicData.data()?.complaintChart ?? []).map(row => ({ ...row }));
     for (const complaint of this.created()) {
-      const row = rows.find(item => item.category === CHART_CATEGORY[complaint.category]);
+      const category = CHART_CATEGORY[complaint.category];
+      if (!category) continue;
+      const row = rows.find(item => item.category === category);
       if (row) row.pending += 1;
+      else rows.push({ category, resolved: 0, pending: 1 });
     }
     return rows;
   });
 
   submit(payload: ComplaintSubmission) {
     const now = new Date();
-    const id = `W45-${now.getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+    const id = `W${ACTIVE_PROFILE.ward.number}-${now.getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
     const complaint: Complaint = {
       id, ...payload, createdAt: now.toISOString(), status: 'Received',
       stages: [
-        { label: 'Received', date: now.toISOString().slice(0, 10), detail: 'Ward office ne aapki samasya register kar li hai.' },
-        { label: 'In Progress', detail: 'Department verification aur site visit scheduled.' },
-        { label: 'Resolved', detail: 'Kaam poora hone ke baad photo update milega.' }
+        { label: 'Received', date: now.toISOString().slice(0, 10), detail: 'complaints.stageLocal' },
+        { label: 'In Progress', detail: 'complaints.stageUnavailable' },
+        { label: 'Resolved', detail: 'complaints.stageUnavailable' }
       ]
     };
     return of(complaint).pipe(delay(850));

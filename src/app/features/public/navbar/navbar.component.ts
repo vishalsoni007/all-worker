@@ -8,7 +8,8 @@ import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { MenuItem } from 'primeng/api';
 import { LanguageCode, LanguageService } from '../../../core/services/language.service';
 import { ThemeService } from '../../../core/services/theme.service';
-import { NAV_ITEMS, SITE_CONFIG } from '../../../core/config/site.config';
+import { NAV_ITEMS } from '../../../core/config/site.config';
+import { ACTIVE_PROFILE, WARD_LABEL } from '../../../core/config/worker-profiles';
 
 const NAV_KEYS = [...NAV_ITEMS.map(item => item.labelKey), 'a11y.language', 'theme.light', 'theme.dark'];
 
@@ -30,7 +31,7 @@ const NAV_KEYS = [...NAV_ITEMS.map(item => item.labelKey), 'a11y.language', 'the
           <ng-template #start>
             <a class="navbar__brand" href="#home" [attr.aria-label]="'a11y.home' | translate">
               <span class="navbar__mark" aria-hidden="true"><i class="pi pi-building-columns"></i></span>
-              <span class="navbar__name"><strong>{{ config.shortName }}</strong><small>{{ config.ward }} · Jan Seva</small></span>
+              <span class="navbar__name"><strong>{{ profile.shortName }}</strong><small>{{ wardLabel }} · {{ profile.ward.locality }}</small></span>
             </a>
           </ng-template>
           <ng-template #end>
@@ -60,7 +61,8 @@ export class NavbarComponent {
   readonly language = inject(LanguageService);
   readonly theme = inject(ThemeService);
   private readonly translate = inject(TranslateService);
-  readonly config = SITE_CONFIG;
+  readonly profile = ACTIVE_PROFILE;
+  readonly wardLabel = WARD_LABEL;
   /** Re-emits whenever the active language (or its loaded file) changes. */
   private readonly labels = toSignal(this.translate.stream(NAV_KEYS), { initialValue: {} as Record<string, string> });
 

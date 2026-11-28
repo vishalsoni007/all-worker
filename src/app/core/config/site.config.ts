@@ -1,21 +1,10 @@
-export const SITE_CONFIG = {
-  name: 'Rajesh “Bhau” Patil',
-  shortName: 'Rajesh Bhau',
-  ward: 'Ward 45',
-  city: 'Mumbai',
-  portrait: '/assets/images/rajesh-patil.svg',
-  phone: '+91 22 2684 4500',
-  whatsapp: '919820045045',
-  email: 'seva@ward45mumbai.in',
-  address: 'Jan Seva Kendra, Mahakali Caves Road, Andheri East, Mumbai – 400093',
-  colors: { saffron: '#FF9933', navy: '#0B1F3A', green: '#138A4B' },
-  social: {
-    facebook: 'https://facebook.com/',
-    instagram: 'https://instagram.com/',
-    youtube: 'https://youtube.com/'
-  },
-  demoNotice: 'Yeh ek fictional demo website hai — sabhi naam aur aankde sample hain.'
-} as const;
+// BMC emergency contact directory.
+export const HELPLINES = [
+  { labelKey: 'helpline.police', number: '112', icon: 'pi pi-shield' },
+  { labelKey: 'helpline.fire', number: '101', icon: 'pi pi-bolt' },
+  { labelKey: 'helpline.ambulance', number: '108', icon: 'pi pi-heart' },
+  { labelKey: 'helpline.bmc', number: '1916', icon: 'pi pi-building' }
+] as const;
 
 export const NAV_ITEMS = [
   { labelKey: 'nav.home', fragment: 'home', icon: 'pi pi-home' },

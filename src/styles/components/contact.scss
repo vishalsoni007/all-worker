@@ -26,8 +26,8 @@
 .contact__qr-code { margin: .7rem 0 1rem; padding: .55rem; background: white; border-radius: 1rem; box-shadow: var(--shadow-sm); }
 .contact__qr-code svg { width: 180px; height: 180px; }
 .contact__qr .p-button-success { color: white; background: var(--whatsapp); border-color: var(--whatsapp); }
-.contact__socials { display: flex; gap: .5rem; margin-top: 1rem; }
-.contact__socials a { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; color: var(--navy); background: var(--surface-alt); border: 1px solid var(--border); border-radius: 50%; text-decoration: none; }
+.contact__socials { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; max-width: 100%; }
+.contact__socials a { display: flex; align-items: center; gap: .5rem; min-height: 2.75rem; max-width: 100%; padding: .45rem .75rem; color: var(--navy); background: var(--surface-alt); border: 1px solid var(--border); border-radius: 1.4rem; text-decoration: none; font-size: .8rem; overflow-wrap: anywhere; }
 .contact__socials a:hover { color: var(--on-saffron); background: var(--saffron); }
 .app-dark .contact__socials a { color: white; }
 

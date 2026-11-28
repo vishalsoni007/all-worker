@@ -6,7 +6,7 @@ import { TranslatePipe } from '@ngx-translate/core';
   selector: 'app-live-ticker', standalone: true, imports: [TranslatePipe], changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <aside class="ticker" [attr.aria-label]="'a11y.liveUpdates' | translate">
-      <div class="ticker__label"><span class="ticker__dot" aria-hidden="true"></span>LIVE</div>
+      <div class="ticker__label"><span class="ticker__dot" aria-hidden="true"></span>{{ 'common.updates' | translate }}</div>
       <div class="ticker__window" role="marquee" tabindex="0" [attr.aria-label]="'a11y.liveUpdates' | translate"><div class="ticker__track">
         @for (set of [0, 1]; track set) {
           <div class="ticker__set" [attr.aria-hidden]="set === 1 ? 'true' : null">

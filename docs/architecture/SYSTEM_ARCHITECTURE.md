@@ -1,61 +1,53 @@
 # System architecture
 
-The `worker` project is a client-rendered Angular SPA. A static host serves the compiled app and its public assets. The repository contains no application server, database, server-side rendering, service worker or infrastructure deployment configuration.
+The `worker` Angular SPA serves an independent councillor portfolio from static files. Its first compiled profile is Dr. Neil Somaiya, Ward 107, Mulund West. There is no API server, database, server-side rendering or deployment service in the repository.
 
 ```mermaid
 flowchart TD
-    Host["Static host"] --> App["Angular bootstrap and router"]
-    App --> Theme["Lazy PrimeNG Aura preset"]
-    App --> Shell["Lazy public shell"]
-    Host --> Fixtures["Civic JSON, locale JSON and artwork"]
-    Fixtures --> Civic["CivicDataService signals"]
-    Fixtures --> I18n["ngx-translate via LanguageService"]
-    Civic --> Sections["Eager and viewport-deferred sections"]
-    I18n --> Shell
-    I18n --> Sections
+    Host["Static host"] --> Router["Angular bootstrap and router"]
+    Router --> Shell["Lazy public shell"]
+    Router --> Theme["Lazy PrimeNG Aura preset"]
+    Registry["Compiled active worker record"] --> Router
+    Registry --> Sections["Eager and viewport-deferred sections"]
     Shell --> Sections
-    Civic --> Complaints["ComplaintService seeded and in-memory records"]
-    Complaints --> Sections
-    Sections --> Outputs["Local feedback, CSV, clipboard and outbound links"]
+    Host --> Assets["Civic JSON, locale JSON and licensed assets"]
+    Assets --> Civic["CivicDataService signals"]
+    Assets --> Sections
+    Civic --> Sections
+    Civic --> Preview["ComplaintService local state"]
+    Preview --> Sections
+    Sections --> Handoffs["Public links, local preview and available CSV export"]
 ```
 
 ## Entry points and rendering
 
-1. [`src/main.ts`](../../src/main.ts) bootstraps [`App`](../../src/app/app.ts), whose template is a router outlet. [`app.config.ts`](../../src/app/app.config.ts) registers HTTP, router scrolling, translation loading, PrimeNG ripple, toasts and confirmations.
-2. [`app.routes.ts`](../../src/app/app.routes.ts) declares an empty path and a wildcard redirect to it. The empty path loads `PublicShellComponent` and resolves the [Aura preset](../../src/app/core/theme/theme.resolver.ts) through a dynamic import before activation. The route has no access guard.
-3. The [public shell](../../src/app/features/public/shell/public-shell.component.ts) renders the navbar, ticker, hero, profile and global widgets immediately after activation. Impact through contact and the footer render in viewport-triggered `@defer` blocks with idle prefetch. Prefetch can download code before its section renders. The [public shell guide](../modules/PUBLIC_SHELL.md) lists the fragments.
-4. [`CivicDataService`](../../src/app/core/services/civic-data.service.ts) loads a shared fixture on construction. Features derive local views from that service. Complaint and feedback input is handled in browser memory. See the [data and integration contract](../technical/DATA_AND_INTEGRATIONS.md).
+1. [`src/main.ts`](../../src/main.ts) bootstraps [`App`](../../src/app/app.ts). [`app.config.ts`](../../src/app/app.config.ts) supplies HTTP, router scrolling, translation loading and overlays.
+2. [`app.routes.ts`](../../src/app/app.routes.ts) derives the title from the active profile. The root route lazy-loads the shell and resolves the [Aura theme](../../src/app/core/theme/theme.resolver.ts). Unknown paths redirect to the root.
+3. The [shell](../../src/app/features/public/shell/public-shell.component.ts) renders navigation, activity ticker, hero, about and global widgets. Below-fold sections render on viewport and prefetch on idle. Persistent containers keep fragment targets mounted while deferred sections render. [Shell anchors](../modules/PUBLIC_SHELL.md#navigation)
+4. [`CivicDataService`](../../src/app/core/services/civic-data.service.ts) reads the active record's civic JSON once at initialization. The compiled record drives identity, activities, ward and contact independently of that read.
 
 ## Module dependencies
 
-The shell composes the feature components. The features share services and fixture fields without importing one another. The shared components accept data or configuration from their owners. All public sections use the common translation provider.
-
-| Module                                                               | Reads and state                                                                                         | Shared UI and browser dependencies                                                                                                            |
-| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Public shell](../modules/PUBLIC_SHELL.md)                           | `CivicDataService` ticker and errors, `NAV_ITEMS`, `LanguageService`, `ThemeService`                    | Hosts `SectionSkeletonComponent`, `LiveTickerComponent`, the contact widgets, and PrimeNG toast and confirmation outlets.                     |
-| [Representative and impact](../modules/REPRESENTATIVE_AND_IMPACT.md) | `SITE_CONFIG`, `representative`, `journey`, `impacts`, `fundSummary.utilisationPercent`                 | Uses `splitLetters`, GSAP and ScrollTrigger in the hero and shared count-up, reveal and tilt directives across profile and impact.            |
-| [Development works](../modules/DEVELOPMENT_WORKS.md)                 | `works`, `wardAreas`, category signal                                                                   | Passes images to `BeforeAfterComponent` and area rows to `WardMapComponent`.                                                                  |
-| [Complaints](../modules/COMPLAINTS.md)                               | `wardAreas.localities` for intake, `ComplaintService` for seeded and local records and chart aggregates | Uses PrimeNG FileUpload, Stepper and Chart, the shell's toast and confirmation outlets, Clipboard API and reduced-motion checks for confetti. |
-| [Scheme guidance](../modules/SCHEME_GUIDANCE.md)                     | `schemes`, selected scheme and dialog state                                                             | Uses PrimeNG Dialog and Tabs, the shell toast outlet and a phone handoff.                                                                     |
-| [Events and notices](../modules/EVENTS_AND_NOTICES.md)               | `events`, `notices`, `gallery`, selected local date                                                     | Uses PrimeNG DatePicker and Galleria and samples `MotionService` for autoplay.                                                                |
-| [Fund transparency](../modules/FUND_TRANSPARENCY.md)                 | `fundSummary`, `fundChart`, `fundProjects`, local filters                                               | Uses PrimeNG Chart and Table and the shell's confirmation and toast outlets. Export uses a browser Blob and object URL.                       |
-| [Citizen feedback](../modules/CITIZEN_FEEDBACK.md)                   | `testimonials`, local feedback entries and form state                                                   | Uses PrimeNG Carousel and Rating, samples `MotionService` for autoplay, and posts to the shell's toast outlet.                                |
-| [Contact](../modules/CONTACT.md)                                     | `contact`, `SITE_CONFIG` and inline destinations                                                        | Uses `angularx-qrcode` and outbound browser links. Footer and shell widgets use separate contact sources as documented in the module guide.   |
-
-Saving or withdrawing a complaint updates its tracker and chart through `ComplaintService`. The public impact counters, ticker and ward map continue to show their fixture values. Changes to a shared fixture field can affect several sections. For example, `wardAreas` feeds both the works map and the complaint selector, and `fundSummary.utilisationPercent` feeds both the hero badge and the fund dashboard.
-
-Use a production build to verify chunk boundaries. During this review, `ng serve` reported the shell and theme as the two lazy entries, whereas the earlier optimized build listed separate feature chunks.
+| Module                      | Shared inputs and outputs                                                                                                                                                                                   |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Shell and profile           | `ACTIVE_PROFILE` supplies identity, activity titles, office, biography and election data. The shell hosts global toasts and confirmations.                                                                  |
+| Civic activities            | Filters `activities`, displays source links and optionally shows licensed photos or a comparison slider. Passes `workingAreas` to the schematic map.                                                        |
+| Complaints                  | Shares `workingAreas` with the map and sends official-service clicks to MyBMC. `ComplaintService` keeps form entries, lookup and chart counts local.                                                        |
+| Events                      | Shares dated public event records with the activity section. Merges them with civic JSON for calendar filtering.                                                                                            |
+| Schemes, funds and feedback | Consume their respective civic JSON collections. The scheme dialog links to official sources, finance controls depend on available verified records, and feedback remains local.                            |
+| Contact                     | Reads `contact` and `social` from the profile. The QR and floating shortcut share a municipal WhatsApp URL. Footer and floating helpline share [helpline config](../../src/app/core/config/site.config.ts). |
 
 ## Repository map
 
-| Path                                                                                                                  | Responsibility                                                                                                   |
-| --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| [`src/app/core/`](../../src/app/core)                                                                                 | Site settings, data model, root services and PrimeNG theme                                                       |
-| [`src/app/features/public/`](../../src/app/features/public)                                                           | Page composition and individual civic experiences                                                                |
-| [`src/app/shared/`](../../src/app/shared)                                                                             | Section heading and placeholders, map and comparison, floating actions, motion directives and headline splitting |
-| [`src/styles.scss`](../../src/styles.scss) and [`src/styles/`](../../src/styles)                                      | Global styles and feature stylesheets loaded through component `styleUrl`                                        |
-| [`public/`](../../public)                                                                                             | Static civic and translation JSON, local SVGs and favicon                                                        |
-| [`angular.json`](../../angular.json), [`package.json`](../../package.json) and [`tsconfig.json`](../../tsconfig.json) | Angular targets, scripts and package versions, and strict compiler settings                                      |
+| Path                                                                             | Responsibility                                                                                    |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| [`src/app/core/`](../../src/app/core)                                            | [Profile registry](../../src/app/core/config/worker-profiles.ts), models, services, nav and theme |
+| [`src/app/features/public/`](../../src/app/features/public)                      | Shell and public section components                                                               |
+| [`src/app/shared/`](../../src/app/shared)                                        | Shared visual controls, placeholders, directives and motion helpers                               |
+| [`src/styles/`](../../src/styles) and [`src/styles.scss`](../../src/styles.scss) | Initial and section-specific styles                                                               |
+| [`public/`](../../public)                                                        | Civic JSON, dictionaries, fallback and other static assets                                        |
+
+Additional profiles require a registry record, a selected active ID and any associated civic JSON. The same route and components consume the active record. [Content management](../technical/DATA_AND_INTEGRATIONS.md#content-management)
 
 ## Technology stack
 
